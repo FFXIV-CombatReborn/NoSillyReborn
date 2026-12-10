@@ -49,11 +49,11 @@ internal sealed partial class MainWindow
 
 		using (M3Card.Begin("about_commands", "Commands", FontAwesomeIcon.Terminal, s.Tertiary))
 		{
-			TextRow(Service.Command, $"Opens or closes this window. {Service.AltCommand} does the same.");
-			TextRow($"{Service.AltCommand} on · off · toggle", "Turns input guarding on, off, or flips it. Handy in a macro.");
-			TextRow($"{Service.AltCommand} hold", "Turns press and hold casting on or off.");
-			TextRow($"{Service.AltCommand} rules", "Opens the rules for the job you're playing.");
-			TextRow($"{Service.AltCommand} activity", "Opens the activity log.");
+			CommandRow(Service.Command, $"Opens or closes this window. {Service.AltCommand} does the same.");
+			CommandRow($"{Service.AltCommand} on · off · toggle", "Turns input guarding on, off, or flips it. Handy in a macro.");
+			CommandRow($"{Service.AltCommand} hold", "Turns press and hold casting on or off.");
+			CommandRow($"{Service.AltCommand} rules", "Opens the rules for the job you're playing.");
+			CommandRow($"{Service.AltCommand} activity", "Opens the activity log.");
 		}
 
 		using (M3Card.Begin("about_how", "How it works", FontAwesomeIcon.Route, s.Secondary))

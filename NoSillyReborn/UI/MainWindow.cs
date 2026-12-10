@@ -17,7 +17,7 @@ internal sealed partial class MainWindow : M3ShellWindow
 
 	private static readonly Vector2 DefaultSize = new(920f, 660f);
 
-	private static readonly WindowSizeConstraints DefaultConstraints = new()
+	private static readonly WindowSizeConstraints InitialConstraints = new()
 	{
 		MinimumSize = new Vector2(460f, 380f),
 		MaximumSize = new Vector2(4000f, 4000f),
@@ -49,10 +49,10 @@ internal sealed partial class MainWindow : M3ShellWindow
 	private bool _savePending;
 
 	public MainWindow()
-		: base($"{Service.Name}###NoSillyRebornMain", "nsr", Service.Name, "NSR", DefaultSize, DefaultConstraints)
+		: base($"{Service.Name}###NoSillyRebornMain", "nsr", Service.Name, "NSR - Main", DefaultSize, InitialConstraints)
 	{
-		AllowPinning = false;
-		AllowClickthrough = false;
+		AllowPinning = true;
+		AllowClickthrough = true;
 		AddPage(new M3Page(OverviewPageId, "Overview", FontAwesomeIcon.Home, SectionGuard,
 			"What No Silly Reborn is doing right now", DrawOverviewPage));
 		AddPage(new M3Page(ActivityPageId, "Activity", FontAwesomeIcon.History, SectionGuard,
@@ -126,15 +126,6 @@ internal sealed partial class MainWindow : M3ShellWindow
 		}
 
 		OpenAndRestore();
-	}
-
-	protected override void PreDrawFold()
-	{
-		if (IsPinned || IsClickthrough)
-		{
-			IsPinned = false;
-			IsClickthrough = false;
-		}
 	}
 
 	protected override void OnWindowAction(int index)
