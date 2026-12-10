@@ -42,6 +42,7 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 		{
 			_mainWindow = new MainWindow();
 			_windowSystem.AddWindow(_mainWindow);
+			M3WindowPresetReset.Apply(_windowSystem);
 
 			_interceptor = new ActionInterceptor();
 			_holdCaster = new HoldCaster();

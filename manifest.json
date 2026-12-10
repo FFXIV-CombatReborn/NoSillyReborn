@@ -3,7 +3,7 @@
   "Name": "No Silly Reborn",
   "InternalName": "NoSillyReborn",
   "RepoUrl": "https://github.com/FFXIV-CombatReborn/NoSillyReborn",
-  "Description": "No Silly Reborn intercepts your action inputs during combat and replaces incorrect actions with the correct ones based on your current job state.",
+  "Description": "No Silly Reborn checks each action you press against a set of rules for your current job. It either swaps the press for the action your buffs or combo have made available, or blocks a press that would be wasted. It never uses actions on its own.",
   "ApplicableVersion": "any",
   "DalamudApiLevel": 15,
   "TestingDalamudApiLevel": 15,
