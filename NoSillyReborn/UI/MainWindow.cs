@@ -49,10 +49,10 @@ internal sealed partial class MainWindow : M3ShellWindow
 	private bool _savePending;
 
 	public MainWindow()
-		: base($"{Service.Name}###NoSillyRebornMain", "nsr", Service.Name, "NSR", DefaultSize, InitialConstraints)
+		: base($"{Service.Name}###NoSillyRebornMain", "nsr", Service.Name, "NSR - Main", DefaultSize, InitialConstraints)
 	{
-		AllowPinning = false;
-		AllowClickthrough = false;
+		AllowPinning = true;
+		AllowClickthrough = true;
 		AddPage(new M3Page(OverviewPageId, "Overview", FontAwesomeIcon.Home, SectionGuard,
 			"What No Silly Reborn is doing right now", DrawOverviewPage));
 		AddPage(new M3Page(ActivityPageId, "Activity", FontAwesomeIcon.History, SectionGuard,

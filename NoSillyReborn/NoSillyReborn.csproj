@@ -18,7 +18,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="ECommons" Version="3.2.1.28" />
-		<PackageReference Include="RebornMaterial" Version="7.5.8.11" />
+		<PackageReference Include="RebornMaterial" Version="7.5.8.12" />
 		<PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
