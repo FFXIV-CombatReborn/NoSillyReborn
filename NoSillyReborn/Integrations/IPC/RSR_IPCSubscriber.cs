@@ -17,7 +17,7 @@ internal static class RSR_IPCSubscriber
 	private static bool _initialized;
 
 	[EzIPC("AutorotationActive", true)]
-	internal static readonly Func<bool>? AutorotationActive;
+	internal static Func<bool>? AutorotationActive;
 
 	private static bool _readyCached;
 	private static long _readyCheckedAt = long.MinValue;

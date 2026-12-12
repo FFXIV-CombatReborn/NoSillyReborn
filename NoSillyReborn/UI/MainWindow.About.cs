@@ -35,15 +35,15 @@ internal sealed partial class MainWindow
 			}
 
 			ImGui.SameLine(0f, M3.Space2);
-			if (M3Widgets.Button("##about_discord", "Discord", M3ButtonStyle.Outlined, FontAwesomeIcon.Comments))
+			if (M3Support.DiscordButton("##about_discord"))
 			{
-				OpenLink(Service.DiscordUrl);
+				OpenLink(M3Support.DiscordInvite);
 			}
 
 			ImGui.SameLine(0f, M3.Space2);
-			if (M3Widgets.Button("##about_kofi", "Ko-fi", M3ButtonStyle.Outlined, FontAwesomeIcon.MugHot))
+			if (M3Support.KofiButton("##about_kofi"))
 			{
-				OpenLink(Service.KofiUrl);
+				OpenLink(M3Support.KofiUrl);
 			}
 		}
 

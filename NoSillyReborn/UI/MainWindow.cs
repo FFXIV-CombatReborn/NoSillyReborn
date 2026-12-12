@@ -23,17 +23,17 @@ internal sealed partial class MainWindow : M3ShellWindow
 		MaximumSize = new Vector2(4000f, 4000f),
 	};
 
-	private static readonly M3WindowAction DiscordAction = new("##nsr_discord", FontAwesomeIcon.Comments, "Join the Discord");
-
 	private static readonly M3WindowAction[] PauseActions =
 	[
-		DiscordAction,
+		M3Support.DiscordAction,
+		M3Support.KofiAction,
 		new("##nsr_pause", FontAwesomeIcon.Pause, "Pause input guarding"),
 	];
 
 	private static readonly M3WindowAction[] ResumeActions =
 	[
-		DiscordAction,
+		M3Support.DiscordAction,
+		M3Support.KofiAction,
 		new("##nsr_resume", FontAwesomeIcon.Play, "Resume input guarding"),
 	];
 
@@ -49,7 +49,7 @@ internal sealed partial class MainWindow : M3ShellWindow
 	private bool _savePending;
 
 	public MainWindow()
-		: base($"{Service.Name}###NoSillyRebornMain", "nsr", Service.Name, "NSR - Main", DefaultSize, InitialConstraints)
+		: base($"{Service.Name}###NoSillyRebornMain", "nsr", Service.Name, "NSR - Settings", DefaultSize, InitialConstraints)
 	{
 		AllowPinning = true;
 		AllowClickthrough = true;
@@ -133,9 +133,12 @@ internal sealed partial class MainWindow : M3ShellWindow
 		switch (index)
 		{
 			case 0:
-				OpenLink(Service.DiscordUrl);
+				OpenLink(M3Support.DiscordInvite);
 				break;
 			case 1:
+				OpenLink(M3Support.KofiUrl);
+				break;
+			case 2:
 				SetEnabled(!Service.Config.Enabled);
 				break;
 		}
