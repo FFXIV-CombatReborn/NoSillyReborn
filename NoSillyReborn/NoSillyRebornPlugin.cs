@@ -14,13 +14,15 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 	private static HoldCaster? _holdCaster;
 
 	private readonly WindowSystem _windowSystem = new("NoSillyReborn");
+	private readonly WindowAppearanceStore _windowAppearance = new();
+	private bool _windowAppearancePending;
 	private bool _configLoaded;
 
 	public NoSillyRebornPlugin(IDalamudPluginInterface pluginInterface)
 	{
 		ECommonsMain.Init(pluginInterface, this, ECommons.Module.DalamudReflector, ECommons.Module.ObjectFunctions);
 
-		M3.ElementBaseline = 0.75f;
+		M3.ElementBaseline = M3Appearance.StandardElementBaseline;
 		M3.Initialize(pluginInterface, Service.Config);
 		M3Brand.Name = Service.Name;
 		M3Brand.Version = Service.Version;
@@ -77,6 +79,7 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 
 		if (_configLoaded)
 		{
+			_windowAppearance.Sync(_windowSystem, Service.Config.WindowOpacities, Service.Config.WindowBlurs);
 			Service.Config.Save();
 		}
 
@@ -97,9 +100,19 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 
 	private void OnDraw()
 	{
-		M3Window.DefaultDensity = Service.Config.UiCompactLayout ? M3Density.Tight : M3Density.Compact;
+		M3Appearance.ApplyDensity();
 		M3.BeginFrame();
+		if (_windowAppearance.Sync(_windowSystem, Service.Config.WindowOpacities, Service.Config.WindowBlurs))
+		{
+			_windowAppearancePending = true;
+		}
+
 		_windowSystem.Draw();
+		if (_windowAppearancePending && !ImGui.IsAnyItemActive())
+		{
+			_windowAppearancePending = false;
+			Service.Config.Save();
+		}
 	}
 
 	private static void OnOpenMainUi()

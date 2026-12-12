@@ -63,6 +63,10 @@ internal sealed class Configs : IPluginConfiguration, IM3Settings
 
 	public bool UiIconSidebar { get; set; }
 
+	public Dictionary<string, float> WindowOpacities { get; set; } = [];
+
+	public Dictionary<string, float> WindowBlurs { get; set; } = [];
+
 	bool IM3Settings.UiDescriptionTooltips => !UiInlineDescriptions;
 
 	public void Save()
@@ -181,6 +185,8 @@ internal sealed class Configs : IPluginConfiguration, IM3Settings
 		UiElementScale = Math.Clamp(UiElementScale, 0.75f, 2f);
 		UiPaddingScale = Math.Clamp(UiPaddingScale, 0.5f, 2f);
 		UiMotionScale = Math.Clamp(UiMotionScale, 0f, 2f);
+		WindowOpacities = UI.WindowAppearanceStore.NormalizeOpacities(WindowOpacities);
+		WindowBlurs = UI.WindowAppearanceStore.NormalizeBlurs(WindowBlurs);
 		UiAccentColor = UiAccentColor with { W = 1f };
 		return this;
 	}

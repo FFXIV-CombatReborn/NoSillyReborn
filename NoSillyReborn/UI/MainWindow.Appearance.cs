@@ -5,16 +5,7 @@ internal sealed partial class MainWindow
 	private const float ScaleStep = 0.05f;
 	private const float MotionStepPercent = 5f;
 
-	private static readonly M3ColorChoice[] AccentPresets =
-	[
-		new("Lavender (default)", Configs.DefaultAccent),
-		new("Ocean", M3ColorMath.FromRgb(0x2F6DB5)),
-		new("Teal", M3ColorMath.FromRgb(0x00897B)),
-		new("Forest", M3ColorMath.FromRgb(0x3E8E41)),
-		new("Amber", M3ColorMath.FromRgb(0xC98A00)),
-		new("Violet", M3ColorMath.FromRgb(0x7E57C2)),
-		new("Crimson", M3.DefaultSeed),
-	];
+	private static readonly M3ColorChoice[] AccentPresets = M3Appearance.AccentPresets("Lavender", Configs.DefaultAccent);
 
 	private void DrawAppearancePage()
 	{

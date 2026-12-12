@@ -10,8 +10,6 @@ internal static class Service
 	public const string AltCommand = "/nsr";
 	public const string ChatTag = "NoSilly";
 	public const string RepoUrl = "https://github.com/FFXIV-CombatReborn/NoSillyReborn";
-	public const string DiscordUrl = "https://discord.gg/p54TZMPnC9";
-	public const string KofiUrl = "https://ko-fi.com/ltscombatreborn";
 	public const string LogoResource = "NoSillyReborn.Resources.NSR_Icon.png";
 	public const float LogoCornerFraction = 0.04f;
 
