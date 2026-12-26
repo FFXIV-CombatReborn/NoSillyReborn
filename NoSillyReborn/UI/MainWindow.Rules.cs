@@ -2,11 +2,14 @@ namespace NoSillyReborn.UI;
 
 internal sealed partial class MainWindow
 {
+	private static readonly M3SettingsPage[] SettingsPages = [BehaviorPage, AppearancePage];
+
 	private readonly List<GuardRule> _searchResults = [];
+	private readonly List<M3SettingsSearchResult> _settingsResults = [];
 
 	protected override bool SupportsSearch => true;
 
-	protected override string SearchHint => "Search rules";
+	protected override string SearchHint => "Search rules and settings";
 
 	private static void DrawRolePage(JobRole role, RotationType rotationType)
 	{
@@ -29,6 +32,7 @@ internal sealed partial class MainWindow
 	{
 		_searchResults.Clear();
 		var query = text.Trim();
+		M3SettingsSearch.Find(SettingsPages, query, _settingsResults);
 		if (query.Length == 0)
 		{
 			return;
@@ -40,21 +44,26 @@ internal sealed partial class MainWindow
 
 	protected override string SearchSubtitle(string text)
 	{
-		return _searchResults.Count == 1 ? "1 matching rule" : $"{_searchResults.Count} matching rules";
+		var rules = Plural(_searchResults.Count, "matching rule", "matching rules");
+		return _settingsResults.Count == 0 ? rules : $"{rules} · {Plural(_settingsResults.Count, "settings group", "settings groups")}";
 	}
 
 	protected override void DrawSearchResults(string text)
 	{
-		if (_searchResults.Count == 0)
+		if (_searchResults.Count == 0 && _settingsResults.Count == 0)
 		{
-			_ = M3Widgets.EmptyState("##search_empty", "No rules found",
-				$"Nothing matches \"{text.Trim()}\". Try a job, an action or a shorter word.", FontAwesomeIcon.Search);
+			_ = M3Widgets.EmptyState("##search_empty", "Nothing found",
+				$"Nothing matches \"{text.Trim()}\". Try a job, an action, a setting or a shorter word.", FontAwesomeIcon.Search);
 			return;
 		}
 
 		var accent = 0;
 		DrawSearchGroup(RuleBook.Reborn, ref accent);
 		DrawSearchGroup(RuleBook.Evolved, ref accent);
+		if (_settingsResults.Count > 0 && M3SettingsSearch.Draw(_settingsResults, text) is { } page)
+		{
+			_ = ShowPage(page.Id);
+		}
 	}
 
 	private void AddSearchResults(JobRules[] sets, string query)

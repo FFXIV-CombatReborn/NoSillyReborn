@@ -73,7 +73,7 @@ internal sealed partial class MainWindow
 		M3Brand.DrawLogo(ImGui.GetWindowDrawList(), origin, logoSize);
 
 		using (ImRaii.PushFont(M3.TitleLarge))
-		using (ImRaii.PushColor(ImGuiCol.Text, M3.Scheme.Primary))
+		using (ImRaii.PushColor(ImGuiCol.Text, M3.TextColor(M3.Scheme.Primary)))
 		{
 			var titleTop = origin.Y + ((logoSize - ImGui.GetTextLineHeight()) * 0.5f);
 			ImGui.SetCursorScreenPos(new Vector2(origin.X + logoSize + M3.Space3, titleTop));

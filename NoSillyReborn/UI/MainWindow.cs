@@ -46,8 +46,6 @@ internal sealed partial class MainWindow : M3ShellWindow
 		new(JobRole.RangedMagical, "casters", "evolved_casters", "Magical Ranged", "magical ranged", FontAwesomeIcon.HatWizard, "Black Mage, Summoner, Red Mage and Pictomancer"),
 	];
 
-	private bool _savePending;
-
 	public MainWindow()
 		: base($"{Service.Name}###NoSillyRebornMain", "nsr", Service.Name, "NSR - Settings", DefaultSize, InitialConstraints)
 	{
@@ -70,10 +68,8 @@ internal sealed partial class MainWindow : M3ShellWindow
 			AddPage(new M3Page(page.EvolvedId, page.Label, page.Icon, SectionRulesEvolved, page.Description, () => DrawRolePage(role, RotationType.Evolved)));
 		}
 
-		AddPage(new M3Page(BehaviorPageId, "Behavior", FontAwesomeIcon.SlidersH, SectionSettings,
-			"When No Silly Reborn steps in and how it tells you", DrawBehaviorPage));
-		AddPage(new M3Page(AppearancePageId, "Appearance", FontAwesomeIcon.Palette, SectionSettings,
-			"Accent color, sizes, spacing, animations and layout", DrawAppearancePage));
+		AddPage(new M3Page(BehaviorPageId, BehaviorPage.Label, BehaviorPage.Icon, SectionSettings, BehaviorPage.Description, BehaviorPage.Draw));
+		AddPage(new M3Page(AppearancePageId, AppearancePage.Label, AppearancePage.Icon, SectionSettings, AppearancePage.Description, DrawAppearancePage));
 		AddPage(new M3Page(AboutPageId, "About", FontAwesomeIcon.InfoCircle, SectionSettings,
 			"Commands, links and how it works", DrawAboutPage));
 	}
@@ -144,31 +140,6 @@ internal sealed partial class MainWindow : M3ShellWindow
 		}
 	}
 
-	protected override void DrawLast()
-	{
-		if (_savePending && !ImGui.IsAnyItemActive())
-		{
-			FlushSave();
-		}
-	}
-
-	public override void OnClose()
-	{
-		FlushSave();
-		base.OnClose();
-	}
-
-	private void FlushSave()
-	{
-		if (!_savePending)
-		{
-			return;
-		}
-
-		Service.Config.Save();
-		_savePending = false;
-	}
-
 	private static string? ActivityBadge()
 	{
 		return InterceptLog.Unseen > 0 ? M3Widgets.BadgeCount(InterceptLog.Unseen) : null;
@@ -176,16 +147,18 @@ internal sealed partial class MainWindow : M3ShellWindow
 
 	private static void SetEnabled(bool enabled)
 	{
-		Service.Config.Enabled = enabled;
-		Service.Config.Save();
+		_ = ConfigStore.Instance.Set(EnabledSetting, enabled);
+		ShowEnabled(enabled);
+	}
+
+	private static void ShowEnabled(bool enabled)
+	{
 		M3Snackbar.Show(enabled ? "Input guarding is on." : "Input guarding is paused.",
 			severity: enabled ? M3Severity.Success : M3Severity.Warning);
 	}
 
-	private static void SetHoldToCast(bool enabled)
+	private static void ShowHoldToCast(bool enabled)
 	{
-		Service.Config.HoldToCast = enabled;
-		Service.Config.Save();
 		M3Snackbar.Show(enabled ? "Press and hold casting is on." : "Press and hold casting is off.",
 			severity: enabled ? M3Severity.Success : M3Severity.Warning);
 	}

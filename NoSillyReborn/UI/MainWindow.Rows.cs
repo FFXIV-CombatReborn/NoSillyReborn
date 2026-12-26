@@ -31,7 +31,7 @@ internal sealed partial class MainWindow
 		if (M3Widgets.Switch($"##job_{set.RotationType}_{set.Job}", ref enabled))
 		{
 			set.IsEnabled = enabled;
-			Service.Config.Save();
+			Configs.Save();
 		}
 
 		M3SettingRow.End(row);
@@ -72,7 +72,7 @@ internal sealed partial class MainWindow
 		if (M3Widgets.Switch($"##rule_{rule.Key}", ref enabled, jobEnabled))
 		{
 			rule.IsEnabled = enabled;
-			Service.Config.Save();
+			Configs.Save();
 		}
 
 		M3SettingRow.End(row);

@@ -9,109 +9,68 @@ internal sealed partial class MainWindow
 		new("Chat", FontAwesomeIcon.Comments, "A line in your chat log"),
 	];
 
-	private void DrawBehaviorPage()
+	private static readonly ConfigSetting<bool> EnabledSetting = ConfigSchema.Get<bool>(nameof(Configs.Enabled));
+	private static readonly ConfigSetting<bool> HoldToCastSetting = ConfigSchema.Get<bool>(nameof(Configs.HoldToCast));
+	private static readonly ConfigSetting<FeedbackMode> BlockFeedbackSetting = ConfigSchema.Get<FeedbackMode>(nameof(Configs.BlockFeedback));
+	private static readonly ConfigSetting<FeedbackMode> ReplaceFeedbackSetting = ConfigSchema.Get<FeedbackMode>(nameof(Configs.ReplaceFeedback));
+
+	private static readonly ConfigSetting[] RuleSettings =
+	[
+		ConfigSchema.Get<SortedSet<Job>>(nameof(Configs.DisabledJobs)),
+		ConfigSchema.Get<SortedSet<Job>>(nameof(Configs.DisabledEvolvedJobs)),
+		ConfigSchema.Get<Dictionary<string, bool>>(nameof(Configs.RuleOverrides)),
+		ConfigSchema.Get<Dictionary<string, bool>>(nameof(Configs.EvolvedRuleOverrides)),
+	];
+
+	private static readonly M3SettingsPage BehaviorPage = new(BehaviorPageId, "Behavior", FontAwesomeIcon.SlidersH,
+		"When No Silly Reborn steps in and how it tells you",
+		new M3SettingsGroup("when", "When to step in", FontAwesomeIcon.ShieldAlt, null,
+			SettingRows.Entry(EnabledSetting, static () => DrawEnabledRow()),
+			SettingRows.SwitchEntry(nameof(Configs.OnlyInCombat)),
+			SettingRows.SwitchEntry(nameof(Configs.InterceptMacros))),
+		new M3SettingsGroup("hold", "Press and hold casting", FontAwesomeIcon.Repeat, null,
+			SettingRows.Entry(HoldToCastSetting, DrawHoldToCastRow),
+			SettingRows.SwitchEntry(nameof(Configs.HoldToCastAbilities)),
+			SettingRows.SliderEntry(nameof(Configs.HoldToCastDelay))),
+		new M3SettingsGroup("feedback", "Telling you about it", FontAwesomeIcon.Bell, null,
+			SettingRows.Entry(BlockFeedbackSetting, static () => DrawFeedbackRow(BlockFeedbackSetting, true)),
+			SettingRows.Entry(ReplaceFeedbackSetting, static () => DrawFeedbackRow(ReplaceFeedbackSetting, false)),
+			SettingRows.SliderEntry(nameof(Configs.FeedbackCooldown))),
+		new M3SettingsGroup("activity", "Activity log", FontAwesomeIcon.History, null,
+			SettingRows.IntSliderEntry(nameof(Configs.HistorySize))),
+		new M3SettingsGroup("reset", "Reset", FontAwesomeIcon.Undo, null,
+			new M3SettingsEntry("Reset every rule", DrawResetRulesRow)));
+
+	private static void DrawEnabledRow(string? description = null)
 	{
-		var config = Service.Config;
-
-		using (M3Card.Begin("behavior_when", "When to step in", FontAwesomeIcon.ShieldAlt))
+		if (SettingRows.Switch(EnabledSetting, description: description))
 		{
-			var enabled = config.Enabled;
-			if (M3Widgets.RowSwitch("Guard my inputs", ref enabled, $"The master switch. {Service.AltCommand} toggle does the same."))
-			{
-				SetEnabled(enabled);
-			}
-
-			var combat = config.OnlyInCombat;
-			if (M3Widgets.RowSwitch("Only in combat", ref combat, "Leaves your inputs alone while you're out of combat."))
-			{
-				config.OnlyInCombat = combat;
-				config.Save();
-			}
-
-			var macros = config.InterceptMacros;
-			if (M3Widgets.RowSwitch("Check macros too", ref macros, "Also checks actions used from macros, such as /ac lines."))
-			{
-				config.InterceptMacros = macros;
-				config.Save();
-			}
+			ShowEnabled(Service.Config.Enabled);
 		}
+	}
 
-		using (M3Card.Begin("behavior_hold", "Press and hold casting", FontAwesomeIcon.Repeat, M3.Scheme.Primary))
+	private static void DrawHoldToCastRow()
+	{
+		if (SettingRows.Switch(HoldToCastSetting))
 		{
-			var holdToCast = config.HoldToCast;
-			if (M3Widgets.RowSwitch("Hold a button to keep casting", ref holdToCast,
-				$"Keeps casting while you hold a hotbar button down, instead of needing to mash it. {Service.AltCommand} hold does the same."))
-			{
-				SetHoldToCast(holdToCast);
-			}
-
-			var holdAbilities = config.HoldToCastAbilities;
-			if (M3Widgets.RowSwitch("Repeat abilities too", ref holdAbilities,
-				"Also repeats off-GCD abilities while held. Leave this off to only fire an ability once per hold so charges aren't spent back-to-back.",
-				holdToCast))
-			{
-				config.HoldToCastAbilities = holdAbilities;
-				config.Save();
-			}
-
-			var holdDelay = config.HoldToCastDelay;
-			if (M3Widgets.RowDragFloat("Hold delay", ref holdDelay, Configs.MinHoldDelay, Configs.MaxHoldDelay, "%.2f s",
-				"How long a button must be held before it starts repeating.", enabled: holdToCast, step: 0.05f))
-			{
-				config.HoldToCastDelay = holdDelay;
-				_savePending = true;
-			}
+			ShowHoldToCast(Service.Config.HoldToCast);
 		}
+	}
 
-		using (M3Card.Begin("behavior_feedback", "Telling you about it", FontAwesomeIcon.Bell, M3.Scheme.Tertiary))
+	private static void DrawFeedbackRow(ConfigSetting<FeedbackMode> setting, bool blocked)
+	{
+		if (SettingRows.Segmented(setting, FeedbackSegments))
 		{
-			var block = (int)config.BlockFeedback;
-			if (M3Widgets.RowSegmented("When an input is blocked###feedback_block", ref block, FeedbackSegments,
-				"A blocked button does nothing, so a notice tells you why."))
-			{
-				config.BlockFeedback = (FeedbackMode)block;
-				config.Save();
-				InterceptFeedback.Preview(true, config.BlockFeedback);
-			}
-
-			var replace = (int)config.ReplaceFeedback;
-			if (M3Widgets.RowSegmented("When an input is rerouted###feedback_replace", ref replace, FeedbackSegments,
-				"The action that fires shows on your hotbar anyway, so this starts off."))
-			{
-				config.ReplaceFeedback = (FeedbackMode)replace;
-				config.Save();
-				InterceptFeedback.Preview(false, config.ReplaceFeedback);
-			}
-
-			var cooldown = config.FeedbackCooldown;
-			if (M3Widgets.RowDragFloat("Quiet time between notices", ref cooldown, 0f, 10f, "%.1f s",
-				"Mashing a blocked button only shows one notice per rule in this time.", step: 0.5f))
-			{
-				config.FeedbackCooldown = cooldown;
-				_savePending = true;
-			}
+			InterceptFeedback.Preview(blocked, setting.Get(Service.Config));
 		}
+	}
 
-		using (M3Card.Begin("behavior_activity", "Activity log", FontAwesomeIcon.History, M3.Scheme.Secondary))
+	private static void DrawResetRulesRow()
+	{
+		if (M3Widgets.RowHoldButton("Reset every rule###reset_rules", "Hold to reset",
+			"Turns every job back on and puts each rule back to its default.", 1f, M3ButtonStyle.Danger, FontAwesomeIcon.Undo))
 		{
-			var size = config.HistorySize;
-			if (M3Widgets.RowDragInt("Intercepts to keep", ref size, Configs.MinHistorySize, Configs.MaxHistorySize,
-				"How many entries the activity log remembers this session.", step: 10))
-			{
-				config.HistorySize = size;
-				InterceptLog.Trim();
-				_savePending = true;
-			}
-		}
-
-		using (M3Card.Begin("behavior_reset", "Reset", FontAwesomeIcon.Undo, M3.Scheme.Error))
-		{
-			if (M3Widgets.RowHoldButton("Reset every rule###reset_rules", "Hold to reset",
-				"Turns every job back on and puts each rule back to its default.", 1f, M3ButtonStyle.Danger, FontAwesomeIcon.Undo))
-			{
-				config.ResetRules();
-				M3Snackbar.Show("Every rule is back to its default.", severity: M3Severity.Success);
-			}
+			SettingRows.ResetWithUndo(RuleSettings, "Every rule is back to its default.");
 		}
 	}
 }
