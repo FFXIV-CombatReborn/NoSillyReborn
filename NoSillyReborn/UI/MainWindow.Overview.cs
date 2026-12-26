@@ -13,18 +13,8 @@ internal sealed partial class MainWindow
 	{
 		using (M3Card.Begin("overview_guard", "Input guard", FontAwesomeIcon.ShieldAlt, style: M3CardStyle.Elevated))
 		{
-			var enabled = Service.Config.Enabled;
-			if (M3Widgets.RowSwitch("Guard my inputs", ref enabled, "When this is off, every input goes through untouched."))
-			{
-				SetEnabled(enabled);
-			}
-
-			var holdToCast = Service.Config.HoldToCast;
-			if (M3Widgets.RowSwitch("Hold a button to keep casting", ref holdToCast,
-				$"Keeps casting while you hold a hotbar button down, instead of needing to mash it. {Service.AltCommand} hold does the same."))
-			{
-				SetHoldToCast(holdToCast);
-			}
+			DrawEnabledRow("When this is off, every input goes through untouched.");
+			DrawHoldToCastRow();
 
 			var (message, severity, icon) = GuardState();
 			ImGui.Dummy(new Vector2(0f, M3.Space1));

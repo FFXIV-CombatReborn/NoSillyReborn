@@ -14,9 +14,7 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 	private static HoldCaster? _holdCaster;
 
 	private readonly WindowSystem _windowSystem = new("NoSillyReborn");
-	private readonly WindowAppearanceStore _windowAppearance = new();
-	private bool _windowAppearancePending;
-	private bool _configLoaded;
+	private ConfigHost? _configHost;
 
 	public NoSillyRebornPlugin(IDalamudPluginInterface pluginInterface)
 	{
@@ -37,13 +35,15 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 
 	public async Task LoadAsync(CancellationToken cancellationToken)
 	{
-		Service.Config = await Configs.LoadAsync(cancellationToken);
-		_configLoaded = true;
+		var store = await Task.Run(() => ConfigStore.Load(Svc.PluginInterface.ConfigFile.FullName), cancellationToken);
+		Service.Config = store.Config;
 
 		await Svc.Framework.Run(() =>
 		{
 			_mainWindow = new MainWindow();
 			_windowSystem.AddWindow(_mainWindow);
+			store.Changed += OnSettingChanged;
+			_configHost = new ConfigHost(Svc.PluginInterface, Svc.Framework, Svc.NotificationManager, store, _windowSystem);
 
 			_interceptor = new ActionInterceptor();
 			_holdCaster = new HoldCaster();
@@ -69,6 +69,8 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 			_interceptor?.Dispose();
 			_interceptor = null;
 
+			_configHost?.Dispose();
+			_configHost = null;
 			_windowSystem.RemoveAllWindows();
 			_mainWindow = null;
 		});
@@ -76,12 +78,6 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 		RecentActions.Clear();
 		InterceptFeedback.Clear();
 		NinjaRules.Reset();
-
-		if (_configLoaded)
-		{
-			_windowAppearance.Sync(_windowSystem, Service.Config.WindowOpacities, Service.Config.WindowBlurs);
-			Service.Config.Save();
-		}
 
 		M3.Dispose();
 		RSR_IPCSubscriber.Dispose();
@@ -102,16 +98,16 @@ public sealed class NoSillyRebornPlugin : IAsyncDalamudPlugin
 	{
 		M3Appearance.ApplyDensity();
 		M3.BeginFrame();
-		if (_windowAppearance.Sync(_windowSystem, Service.Config.WindowOpacities, Service.Config.WindowBlurs))
-		{
-			_windowAppearancePending = true;
-		}
-
+		_configHost?.BeforeDraw();
 		_windowSystem.Draw();
-		if (_windowAppearancePending && !ImGui.IsAnyItemActive())
+		_configHost?.AfterDraw();
+	}
+
+	private static void OnSettingChanged(ConfigSetting setting)
+	{
+		if (setting.Key == nameof(Configs.HistorySize))
 		{
-			_windowAppearancePending = false;
-			Service.Config.Save();
+			InterceptLog.Trim();
 		}
 	}
 

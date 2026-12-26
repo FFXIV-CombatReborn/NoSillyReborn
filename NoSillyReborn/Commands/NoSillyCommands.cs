@@ -5,7 +5,7 @@ namespace NoSillyReborn.Commands;
 
 internal static class NoSillyCommands
 {
-	private const string Usage = "on, off, toggle, hold, rules or activity";
+	private const string Usage = "on, off, toggle, hold, rules, activity or cfg";
 
 	public static void Enable()
 	{
@@ -30,6 +30,16 @@ internal static class NoSillyCommands
 	private static void OnCommand(string command, string arguments)
 	{
 		var argument = (arguments ?? string.Empty).Trim();
+		if (argument.Equals("cfg", StringComparison.OrdinalIgnoreCase) || argument.StartsWith("cfg ", StringComparison.OrdinalIgnoreCase))
+		{
+			foreach (var line in ConfigCommand.Run(ConfigStore.Instance, argument[3..]))
+			{
+				Svc.Chat.Print(line, Service.ChatTag);
+			}
+
+			return;
+		}
+
 		switch (argument.ToLowerInvariant())
 		{
 			case "":
@@ -80,15 +90,13 @@ internal static class NoSillyCommands
 
 	private static void SetEnabled(bool enabled)
 	{
-		Service.Config.Enabled = enabled;
-		Service.Config.Save();
+		_ = ConfigStore.Instance.Set(ConfigSchema.Get<bool>(nameof(Configs.Enabled)), enabled);
 		Svc.Chat.Print(enabled ? "Input guarding is on." : "Input guarding is paused.", Service.ChatTag);
 	}
 
 	private static void SetHoldToCast(bool enabled)
 	{
-		Service.Config.HoldToCast = enabled;
-		Service.Config.Save();
+		_ = ConfigStore.Instance.Set(ConfigSchema.Get<bool>(nameof(Configs.HoldToCast)), enabled);
 		Svc.Chat.Print(enabled ? "Press and hold casting is on." : "Press and hold casting is off.", Service.ChatTag);
 	}
 }
